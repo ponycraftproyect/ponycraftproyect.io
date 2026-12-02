@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PonyCraft - Custom model</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+
+<!-- =====================================================
+     ✏️ AQUÍ EDITAS TODO LO DE ESTA PÁGINA
+     ===================================================== -->
+<script>
+/* TEXTOS por idioma */
+window.TEXTOS_PAGINA = {
+  en: { cm_try: "Try", cm_buy: "Buy custom model", cm_soon: "More species coming soon...", cm_viewer: "Model test" },
+  es: { cm_try: "Probar", cm_buy: "Comprar modelo custom", cm_soon: "Próximamente más especies...", cm_viewer: "Prueba de modelo" }
+};
+
+/* TAMAÑO DEL GIF dentro de su ventanita: 1 = cabe justo, 1.7 = más grande y se sale un poco del cuadro, 1.8 = aún más */
+const ESCALA_GIF = 1.7;
+/* BAJAR el GIF: porcentaje de su alto que se desplaza hacia abajo (0 = sin bajar, 10 = baja más) */
+const BAJA_GIF = 30;
+/* ALTO DEL CUBO (cuadro crema): ancho / alto. .8 = alto (como antes), .95 = más bajo, 1.1 = aún más bajo */
+const ASPECTO_CUBO = 0.95;
+document.documentElement.style.setProperty("--aspecto-cubo", ASPECTO_CUBO);
+document.documentElement.style.setProperty("--escala-gif", ESCALA_GIF);
+document.documentElement.style.setProperty("--baja-gif", BAJA_GIF + "%");
+
+/* BOTÓN "TRY": abre una ventana emergente con el visor 3D (archivo visor.html). */
+const VISOR_URL = "visor.html";
+
+/* BOTÓN DE KO-FI: link de tu Ko-fi y logo (imagen) */
+const KOFI_LINK = "https://ko-fi.com/";   // ← cambia por tu link
+const KOFI_LOGO = "assets/kofi.svg";
+
+/* MODELOS: cada ventanita. Para agregar otro, copia un bloque { ... } y ponle coma.
+     nombre: texto de abajo
+     gif:    ruta del GIF (se repite infinitamente solo, por ser GIF) */
+const MODELOS = [
+  { nombre: "Alicorn",    gif: "assets/modelos/alicorn.gif" },
+  { nombre: "Pegasus",    gif: "assets/modelos/pegasus.gif" },
+  { nombre: "Unicorn",    gif: "assets/modelos/unicorn.gif" },
+  { nombre: "Earth Pony", gif: "assets/modelos/earth-pony.gif" }
+];
+</script>
+<style>
+/* ---------- Ventana emergente del visor 3D (centrada, con animación) ---------- */
+.vm{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:clamp(10px,3vw,40px);background:rgba(65,39,6,.78)}
+.vm:not(.open){display:none!important}
+.vm[hidden]{display:none!important}
+.vm.open{display:flex;animation:vmFade .3s ease-out both}
+.vm.closing{animation:vmFadeOut .22s ease-in both}
+.vm-box{width:min(1200px,92vw);height:min(760px,88vh);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:var(--cream,#F7E9D0);color:var(--dark,#412706);border:0;box-shadow:0 18px 60px rgba(0,0,0,.5);transform-origin:50% 50%}
+.vm.open .vm-box{animation:vmPop .5s cubic-bezier(.34,1.56,.64,1) both}
+.vm.closing .vm-box{animation:vmOut .22s ease-in both}
+.vm-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--dark,#412706);color:var(--cream,#F7E9D0)}
+.vm-bar h2{font-size:clamp(14px,1.6vw,24px)}
+.vm-x{background:var(--cream,#F7E9D0);color:var(--dark,#412706);border:0;border-radius:50%;width:36px;height:36px;font:inherit;font-size:18px;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.vm-act{display:flex;gap:8px}
+.vm-g svg{width:20px;height:20px;margin:auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vm-x:hover{background:var(--brown,#AD8052);color:var(--cream,#F7E9D0);transform:scale(1.08) rotate(90deg)}
+.vm-x:focus-visible{outline:2px solid var(--brown,#AD8052);outline-offset:2px}
+.vm iframe{flex:1;width:100%;min-height:0;border:0;background:var(--cream,#F7E9D0);display:block}
+body.vm-open{overflow:hidden}
+@keyframes vmFade{from{opacity:0}to{opacity:1}}
+@keyframes vmFadeOut{to{opacity:0}}
+@keyframes vmPop{0%{opacity:0;transform:scale(.15) translateY(30px)}60%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes vmOut{to{opacity:0;transform:scale(.2) translateY(20px)}}
+@media (prefers-reduced-motion:reduce){.vm.open,.vm.closing,.vm.open .vm-box,.vm.closing .vm-box{animation-duration:.01s}}
+</style>
+</head>
+<body data-page="custom" data-bg="dark">
+<script>try{if(sessionStorage.pc_seen)document.documentElement.classList.add("rapido")}catch(e){}</script>
+<div id="loader"><img class="l-logo" data-fb="logo-neg" src="assets/logo-negativo.svg" alt="PonyCraft"><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="t" cx="22" cy="22" r="18"/><circle class="a" cx="22" cy="22" r="18"/></svg><div class="l-box"><img data-fb="boxy" src="assets/boxy.gif" alt=""><i class="l-shadow"></i></div></div>
+
+<!-- Ko-fi + botón comprar (arriba a la derecha) -->
+<div class="kofi">
+  <a id="kofiLogo" target="_blank" rel="noopener"><img id="kofiImg" data-fb="kofi" alt="Ko-fi"></a>
+  <a id="kofiBtn" class="pill" target="_blank" rel="noopener" data-i18n="cm_buy"></a>
+</div>
+
+<main>
+  <button class="try" id="tryBtn" data-i18n="cm_try"></button>
+  <section class="models" id="models"></section>
+  <p class="more-soon" data-i18n="cm_soon"></p>
+</main>
+
+<!-- Ventana emergente del visor 3D (el iframe solo se carga al abrirla y se vacía al cerrarla) -->
+<div class="vm" id="vm" hidden role="dialog" aria-modal="true" aria-labelledby="vmT">
+  <div class="vm-box">
+    <div class="vm-bar"><h2 id="vmT" data-i18n="cm_viewer"></h2><div class="vm-act"><button class="vm-x vm-g" id="vmG" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button class="vm-x" id="vmX" aria-label="Close">&#10005;</button></div></div>
+    <iframe id="vf" title="3D viewer" allow="fullscreen"></iframe>
+  </div>
+</div>
+
+<script src="lang.js"></script>
+<script>
+  // Ko-fi
+  document.getElementById("kofiImg").src = KOFI_LOGO;
+  document.getElementById("kofiLogo").href = KOFI_LINK;
+  document.getElementById("kofiBtn").href = KOFI_LINK;
+
+  // TRY -> ventana emergente con el visor 3D
+  const vm = document.getElementById("vm"), vf = document.getElementById("vf");
+  let ultimoFoco;
+  const caja = vm.querySelector(".vm-box");
+  function abrirVisor() {
+    if (vm.classList.contains("open")) return;
+    ultimoFoco = document.activeElement;
+    vf.src = VISOR_URL;
+    vm.hidden = false; vm.classList.add("open"); document.body.classList.add("vm-open");
+    // la ventana "nace" desde el botón Try y crece hasta el centro
+    const r = document.getElementById("tryBtn").getBoundingClientRect(), c = caja.getBoundingClientRect();
+    caja.style.transformOrigin = (r.left + r.width / 2 - c.left) + "px " + (r.top + r.height / 2 - c.top) + "px";
+    document.getElementById("vmX").focus();
+  }
+  function cerrarVisor() {
+    if (!vm.classList.contains("open") || vm.classList.contains("closing")) return;
+    vm.classList.add("closing");
+    setTimeout(() => {
+      vm.classList.remove("open", "closing"); vm.hidden = true; document.body.classList.remove("vm-open");
+      vf.src = "about:blank";                     // libera el WebGL y la memoria
+      if (ultimoFoco) ultimoFoco.focus();
+    }, 230);
+  }
+  vf.addEventListener("load", () => { if (vm.classList.contains("open")) try { vf.contentWindow.focus(); } catch (e) {} });
+  document.getElementById("tryBtn").addEventListener("click", abrirVisor);
+  document.getElementById("vmX").addEventListener("click", cerrarVisor);
+  document.getElementById("vmG").addEventListener("click", () => { try { vf.contentWindow.postMessage("pc-gear", "*"); vf.contentWindow.focus(); } catch (e) {} });
+  vm.addEventListener("click", e => { if (e.target === vm) cerrarVisor(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && vm.classList.contains("open")) cerrarVisor(); });
+  addEventListener("message", e => { if (e.source === vf.contentWindow && e.data === "pc-close") cerrarVisor(); });
+
+  // ---------- BUCLE SIN CORTE ----------
+  // Se arregla el GIF para que repita siempre y, justo antes de terminar, otra copia empieza
+  // y se funde con la primera, así no se nota el salto del último cuadro al primero.
+  // Pon BUCLE_SIN_CORTE = false para usar el GIF normal del navegador.
+  const BUCLE_SIN_CORTE = true;
+  const FUNDIDO_MS = 300;   // duración del fundido entre vueltas (más alto = transición más suave)
+
+  // Lee el GIF: devuelve { duracion (ms), bytes } y lo deja con "repetir infinitamente"
+  function analizarGif(buf) {
+    const b = new Uint8Array(buf);
+    if (b.length < 14 || String.fromCharCode(b[0], b[1], b[2]) !== "GIF") return null;
+    let p = 13, dur = 0, hayLoop = false;
+    if (b[10] & 0x80) p += 3 * (1 << ((b[10] & 7) + 1));
+    const inicioBloques = p;
+    const saltar = q => { while (b[q] !== 0 && q < b.length) q += b[q] + 1; return q + 1; };
+    while (p < b.length && b[p] !== 0x3B) {
+      if (b[p] === 0x21) {
+        const et = b[p + 1];
+        if (et === 0xF9) { let dl = b[p + 4] | (b[p + 5] << 8); if (dl < 2) dl = 10; dur += dl * 10; }
+        if (et === 0xFF && b[p + 2] === 11 && String.fromCharCode(...b.slice(p + 3, p + 14)) === "NETSCAPE2.0") {
+          hayLoop = true; b[p + 16] = 0; b[p + 17] = 0;   // 0 = infinito
+        }
+        p = saltar(p + 2);
+      } else if (b[p] === 0x2C) {
+        let f = b[p + 9]; p += 10;
+        if (f & 0x80) p += 3 * (1 << ((f & 7) + 1));
+        p = saltar(p + 1);
+      } else break;
+    }
+    let out = b;
+    if (!hayLoop) {
+      const ext = [0x21, 0xFF, 0x0B, ...Array.from("NETSCAPE2.0").map(c => c.charCodeAt(0)), 3, 1, 0, 0, 0];
+      out = new Uint8Array(b.length + ext.length);
+      out.set(b.slice(0, inicioBloques), 0); out.set(ext, inicioBloques); out.set(b.slice(inicioBloques), inicioBloques + ext.length);
+    }
+    return { duracion: dur, bytes: out };
+  }
+
+  function bucleSinCorte(contenedor, ruta) {
+    fetch(ruta).then(r => r.arrayBuffer()).then(buf => {
+      const g = analizarGif(buf);
+      if (!g || g.duracion < 400) return;                 // GIF de un solo cuadro o muy corto: se deja normal
+      const fundido = Math.min(FUNDIDO_MS, g.duracion / 4);
+      const nuevo = () => URL.createObjectURL(new Blob([g.bytes], { type: "image/gif" }));
+      const a = contenedor.querySelector("img");
+      if (!a || a.dataset.done) return;                   // si ya se mostró el reemplazo, no hay GIF real
+      const b = a.cloneNode(false);
+      b.removeAttribute("data-fb"); b.className = "gif-b"; b.alt = "";
+      contenedor.appendChild(b);
+      contenedor.style.setProperty("--fundido", fundido + "ms");
+      let actual = a, otro = b;
+      actual.src = nuevo();
+      setInterval(() => {
+        const viejo = otro.src, url = nuevo();
+        otro.onload = () => {                               // empieza desde el primer cuadro y se muestra
+          otro.onload = null;
+          otro.style.opacity = 1; actual.style.opacity = 0;
+          const t = actual; actual = otro; otro = t;
+          if (viejo.indexOf("blob:") === 0) setTimeout(() => URL.revokeObjectURL(viejo), fundido + 200);
+        };
+        otro.src = url;
+      }, g.duracion - fundido);
+    }).catch(() => {});   // si el navegador no deja leer el archivo (abierto sin servidor), queda el GIF normal
+  }
+
+  // Ventanitas de modelos
+  document.getElementById("models").innerHTML = MODELOS.map(m =>
+    '<article class="model-card"><div class="gif"><img data-fb="model:' + m.nombre.toLowerCase() + '" src="' + m.gif + '" alt="' + m.nombre + '"></div><h3>' + m.nombre + "</h3></article>"
+  ).join("");
+  if (BUCLE_SIN_CORTE) document.querySelectorAll(".model-card .gif").forEach((c, i) => bucleSinCorte(c, MODELOS[i].gif));
+</script>
+</body>
+</html>

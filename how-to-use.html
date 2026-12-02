@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PonyCraft - How to use</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+
+<!-- =====================================================
+     ✏️ AQUÍ EDITAS TODO LO DE ESTA PÁGINA
+     ===================================================== -->
+<script>
+/* 1) TEXTO (uno por idioma). Los saltos de línea se respetan. */
+window.TEXTOS_PAGINA = {
+  en: {
+    how_text: "1. Install the Custom Player Model (CPM) mod in your Minecraft.\n2. Get your model from PonyCraft.\n3. Load it in the game and that's it: your OC is now walking around Minecraft!\n\nIf you get lost, watch the video tutorial.",
+    how_only: "Only with"
+  },
+  es: {
+    how_text: "1. Instala el mod Custom Player Model (CPM) en tu Minecraft.\n2. Consigue tu modelo en PonyCraft.\n3. Cárgalo en el juego y listo: ¡tu OC ya camina por Minecraft!\n\nSi te pierdes, mira el video tutorial.",
+    how_only: "Solo con"
+  }
+};
+
+/* 2) VIDEO: ruta del archivo que subas a tu repositorio (por defecto assets/tutorial.mp4).
+      También sirve un link de YouTube en formato embed (https://www.youtube.com/embed/XXXX).
+      Se reproduce solo cuando la página termina de cargar. Si el navegador no permite el sonido
+      sin que el visitante haga click, empieza sin sonido y se activa desde los controles.
+      Déjalo vacío ("") para mostrar el recuadro con el botón de play. */
+const VIDEO = "assets/tutorial.mp4";
+const VIDEO_EN_BUCLE = true;     // true = al terminar vuelve a empezar; false = se queda en el final
+const VIDEO_AUTOPLAY = true;     // false = el visitante lo inicia con el play
+
+/* 3) BOTÓN "ONLY WITH": imagen y link al que lleva al hacer click. */
+const ONLY_IMAGEN = "assets/only-cpm.png";
+const ONLY_LINK   = "https://www.curseforge.com/minecraft/mc-mods/customizable-player-models"; // ← cambia por tu link
+</script>
+</head>
+<body data-page="how" data-bg="dark">
+<script>try{if(sessionStorage.pc_seen)document.documentElement.classList.add("rapido")}catch(e){}</script>
+<div id="loader"><img class="l-logo" data-fb="logo-neg" src="assets/logo-negativo.svg" alt="PonyCraft"><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="t" cx="22" cy="22" r="18"/><circle class="a" cx="22" cy="22" r="18"/></svg><div class="l-box"><img data-fb="boxy" src="assets/boxy.gif" alt=""><i class="l-shadow"></i></div></div>
+
+<main class="how">
+  <div class="video-box" id="videoBox"><div class="play"></div></div>
+
+  <div class="how-text">
+    <p data-i18n="how_text"></p>
+    <div class="only">
+      <span data-i18n="how_only"></span>
+      <a class="only-btn" id="onlyBtn" target="_blank" rel="noopener"><img id="onlyImg" data-fb="only" alt="Customizable Player Models"></a>
+    </div>
+  </div>
+</main>
+
+<script src="lang.js"></script>
+<script>
+  // Video
+  const box = document.getElementById("videoBox");
+  const placeholder = box.innerHTML;
+  if (VIDEO) {
+    if (/youtube|vimeo/.test(VIDEO)) {
+      const iframe = document.createElement("iframe");
+      iframe.allow = "autoplay; fullscreen"; iframe.allowFullscreen = true;
+      box.innerHTML = ""; box.appendChild(iframe);
+      document.addEventListener("paginaLista", () => {
+        iframe.src = VIDEO + (VIDEO.indexOf("?") > -1 ? "&" : "?") + (VIDEO_AUTOPLAY ? "autoplay=1&mute=1" : "");
+      });
+    } else {
+      const v = document.createElement("video");
+      v.src = VIDEO; v.controls = true; v.playsInline = true; v.loop = VIDEO_EN_BUCLE; v.preload = "auto";
+      v.onerror = () => { box.innerHTML = placeholder; };   // si no existe el archivo, queda el recuadro con play
+      box.innerHTML = ""; box.appendChild(v);
+      document.addEventListener("paginaLista", () => {
+        if (!VIDEO_AUTOPLAY) return;
+        v.muted = false;
+        v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });   // sin sonido si el navegador lo bloquea
+      });
+    }
+  }
+  // Botón Only with
+  document.getElementById("onlyImg").src = ONLY_IMAGEN;
+  document.getElementById("onlyBtn").href = ONLY_LINK;
+</script>
+</body>
+</html>

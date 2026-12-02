@@ -1,0 +1,9 @@
+/* ---------- CLIENTES (barra de progreso) ---------- */
+.prog{position:relative;width:100%;height:clamp(20px,2.1vw,34px);border:3px solid var(--dark);border-radius:999px;
+  background:#FFF8EA;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brown);transition:width 1.2s cubic-bezier(.2,.7,.2,1);
+  background-image:repeating-linear-gradient(90deg,transparent 0 11px,rgba(65,39,6,.18) 11px 13px)}
+.prog b{position:relative;font-weight:400;color:var(--dark);font-size:clamp(10px,1.1vw,18px);line-height:1}
+
+/* espacio para que el menú de abajo no tape las tarjetas */
+body[data-page="clients"] main{padding-bottom:calc(var(--bar-h) + clamp(20px,4vh,48px))}

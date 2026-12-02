@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PonyCraft - Calendar</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preload" href="fonts/Minecrafter.TTF" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/FiveFontsatFreddy's-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="calendario.css?v=2">
+<script>
+window.TEXTOS_PAGINA = {
+  en: { cal_today: "Today" },
+  es: { cal_today: "Hoy" }
+};
+</script>
+</head>
+<body data-page="calendar" data-bg="light">
+<script>try{if(sessionStorage.pc_seen)document.documentElement.classList.add("rapido")}catch(e){}</script>
+<div id="loader"><img class="l-logo" data-fb="logo-neg" src="assets/logo-negativo.svg" alt="PonyCraft"><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="t" cx="22" cy="22" r="18"/><circle class="a" cx="22" cy="22" r="18"/></svg><div class="l-box"><img data-fb="boxy" src="assets/boxy.gif" alt=""><i class="l-shadow"></i></div></div>
+
+<main>
+  <div class="cal">
+    <div class="cal-card">
+      <div class="cal-top">
+        <h2 id="mes"></h2>
+        <div class="cal-ctrl">
+          <button class="arrow" id="prev" aria-label="Previous">&#9664;</button>
+          <button class="pill" id="hoy" data-i18n="cal_today"></button>
+          <button class="arrow" id="next" aria-label="Next">&#9654;</button>
+        </div>
+      </div>
+      <p class="cal-horario" id="horario"></p>
+      <div class="cal-dows" id="dows"></div>
+      <div class="cal-grid" id="grid"></div>
+    </div>
+  </div>
+</main>
+
+<script src="calendario.js"></script>
+<script src="lang.js"></script>
+<script>
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const pad = n => String(n).padStart(2, "0");
+  const ORDEN = [1, 2, 3, 4, 5, 6, 0];   // semana de lunes a domingo
+  const hoyFecha = new Date();
+  let ver = new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), 1);
+
+  function dibujar() {
+    const loc = idiomaActual() === "es" ? "es-CO" : "en-US";
+    document.getElementById("mes").textContent = new Intl.DateTimeFormat(loc, { month: "long", year: "numeric" }).format(ver);
+    document.getElementById("horario").textContent = CAL.horario || "";
+    // nombres de los días (el 7 ene 2024 fue domingo); los de trabajo van resaltados
+    document.getElementById("dows").innerHTML = ORDEN.map(d =>
+      '<div' + (CAL.diasTrabajo.includes(d) ? ' class="on"' : "") + ">" +
+      esc(new Intl.DateTimeFormat(loc, { weekday: "short" }).format(new Date(2024, 0, 7 + d))) + "</div>").join("");
+
+    const y = ver.getFullYear(), m = ver.getMonth(), total = new Date(y, m + 1, 0).getDate();
+    const vacios = (new Date(y, m, 1).getDay() + 6) % 7;
+    let html = '<div class="cal-day vacio"></div>'.repeat(vacios);
+    for (let n = 1; n <= total; n++) {
+      const f = new Date(y, m, n), wd = f.getDay();
+      const trabaja = CAL.diasTrabajo.includes(wd);
+      const clave = y + "-" + pad(m + 1) + "-" + pad(n);
+      const tareas = (trabaja ? (CAL.tareasSemana[wd] || []) : []).concat(CAL.tareasFecha[clave] || []);
+      html += '<div class="cal-day ' + (trabaja ? "trabajo" : "libre") + (f.toDateString() === hoyFecha.toDateString() ? " hoy" : "") + '"><b>' + n + "</b>" +
+        tareas.map(t => '<span class="t" title="' + esc(t) + '">' + esc(t) + "</span>").join("") + "</div>";
+    }
+    const resto = (7 - (vacios + total) % 7) % 7;   // completa la última semana
+    document.getElementById("grid").innerHTML = html + '<div class="cal-day vacio"></div>'.repeat(resto);
+  }
+
+  document.getElementById("prev").onclick = () => { ver = new Date(ver.getFullYear(), ver.getMonth() - 1, 1); dibujar(); };
+  document.getElementById("next").onclick = () => { ver = new Date(ver.getFullYear(), ver.getMonth() + 1, 1); dibujar(); };
+  document.getElementById("hoy").onclick = () => { ver = new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), 1); dibujar(); };
+  document.addEventListener("idioma", dibujar);
+  dibujar();
+</script>
+</body>
+</html>

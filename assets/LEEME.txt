@@ -1,0 +1,28 @@
+RECURSOS DE LA PAGINA (todo va dentro de la carpeta assets/, salvo las fuentes)
+Todos son opcionales: si falta uno, la pagina dibuja un reemplazo.
+
+LOGOS (SVG)
+  assets/logo-grande.svg          logo a color del Home
+  assets/logo-positivo.svg        logo pequeno oscuro (fondos claros)
+  assets/logo-negativo.svg        logo pequeno crema (fondos oscuros)
+  assets/logo-mod-positivo.svg    logo grande del mod, oscuro
+  assets/logo-mod-negativo.svg    logo grande del mod, crema
+  assets/kofi.svg                 logo de Ko-fi
+
+IMAGENES / GIF / VIDEO
+  assets/home-poni.png            poni del Home (fondo transparente)
+  assets/boxy.gif                 pantalla de carga
+  assets/only-cpm.png             imagen del boton "Only with"
+  assets/modelos/alicorn.gif      GIF de cada modelo
+  assets/modelos/pegasus.gif
+  assets/modelos/unicorn.gif
+  assets/modelos/earth-pony.gif
+  assets/tutorial.mp4             video de How to use (ruta en VIDEO, how-to-use.html)
+  assets/equipo/...               fotos del equipo (png, jpg, gif o mp4/webm; rutas en equipo.js)
+
+ICONOS DE REDES (SVG de un solo color, ya hay unos de reemplazo)
+  assets/redes/instagram.svg, twitter.svg, patreon.svg, coffee.svg, web.svg, discord.svg
+
+FUENTES (carpeta fonts/)
+  fonts/Minecrafter.ttf
+  fonts/Five Fonts at Freddy's Regular.ttf

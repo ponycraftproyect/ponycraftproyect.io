@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PonyCraft - Support</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preload" href="fonts/Minecrafter.TTF" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/FiveFontsatFreddy's-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+
+<!-- =====================================================
+     ✏️ AQUÍ PONES LOS LINKS DE SUPPORT
+     ===================================================== -->
+<script>
+window.TEXTOS_PAGINA = {
+  en: { sup_title: "Support" },
+  es: { sup_title: "Soporte" }
+};
+
+/* Botones: cada uno tiene su svg y su link. Para agregar otro, copia un bloque { ... } y ponle coma.
+   icono: ruta del .svg (se muestra en blanco sobre el borde; si el fondo fuera claro quita el filter de .sbtn img en pages.css)
+   link:  a dónde lleva al hacer click                                                        */
+const BOTONES = [
+  { nombre: "Discord", icono: "assets/redes/discord.svg", link: "https://discord.gg/JRfU4cwPSZ" },       // ← link de Discord
+  { nombre: "Twitter", icono: "assets/redes/twitter.svg", link: "https://x.com/PonyCraft_Ofi" }       // ← link de Twitter / X
+];
+</script>
+</head>
+<body data-page="support" data-bg="dark">
+<script>try{if(sessionStorage.pc_seen)document.documentElement.classList.add("rapido")}catch(e){}</script>
+<div id="loader"><img class="l-logo" data-fb="logo-neg" src="assets/logo-negativo.svg" alt="PonyCraft"><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="t" cx="22" cy="22" r="18"/><circle class="a" cx="22" cy="22" r="18"/></svg><div class="l-box"><img data-fb="boxy" src="assets/boxy.gif" alt=""><i class="l-shadow"></i></div></div>
+
+<main class="support">
+  <h2 data-i18n="sup_title"></h2>
+  <div class="support-btns" id="btns"></div>
+</main>
+
+<script src="lang.js"></script>
+<script>
+  document.getElementById("btns").innerHTML = BOTONES.map(b =>
+    '<a class="sbtn" href="' + b.link + '" target="_blank" rel="noopener" title="' + b.nombre + '" aria-label="' + b.nombre +
+    '"><img src="' + b.icono + '" alt="' + b.nombre + '"></a>'
+  ).join("");
+</script>
+</body>
+</html>

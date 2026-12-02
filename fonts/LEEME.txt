@@ -1,0 +1,6 @@
+Pon aqui tus fuentes con estos nombres exactos:
+
+  Minecrafter.ttf                          -> titulos
+  Five Fonts at Freddy's Regular.ttf       -> cuerpo de texto y subtitulos
+
+Si cambias el nombre de un archivo, cambialo tambien en la parte @font-face de style.css.
